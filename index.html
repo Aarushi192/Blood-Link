@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloodLink - Donate & Save Lives</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Using Google Fonts for a modern, clean look -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <!-- AUTHENTICATION SCREEN (LOGIN / REGISTER)       -->
+  <div id="auth-screen" class="screen">
+    <div class="auth-container card">
+      <h1 class="brand-title">🩸 BloodLink</h1>
+      <p class="brand-subtitle">Connect, Donate, Save Lives</p>
+      <!-- Toggle between Login and Register -->
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="showAuthForm('login')">Login</button>
+        <button id="tab-register" class="auth-tab" onclick="showAuthForm('register')">Register</button>
+      </div>
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <input type="text" id="login-name" placeholder="Enter your Name" required>
+        <input type="tel" id="login-phone" placeholder="Enter your Phone Number" required>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </form>
+      <!-- Register Form (Hidden by default) -->
+      <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+        <input type="text" id="reg-name" placeholder="Full Name" required>
+        <input type="number" id="reg-age" placeholder="Age (e.g., 25)" required>
+        <select id="reg-bg" required>
+          <option value="" disabled selected>Select Blood Group</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+        </select>
+        <input type="text" id="reg-city" placeholder="City" required>
+        <input type="email" id="reg-email" placeholder="Email (for updates)" required>
+        <select id="reg-role" required>
+          <option value="" disabled selected>Select Role</option>
+          <option value="Donor">Donor</option>
+          <option value="Recipient">Recipient</option>
+        </select>
+        <input type="tel" id="reg-phone" placeholder="Phone Number" required>
+        <!-- If Donor, when did they last donate? If never, leave empty -->
+        <label for="reg-last-donation">Last Donation Date (if Donor):</label>
+        <input type="date" id="reg-last-donation">
+        <button type="submit" class="btn btn-primary">Register</button>
+      </form>
+    </div>
+  </div>
+  <!-- MAIN APPLICATION SCREEN (VISIBLE AFTER LOGIN)  -->
+  <div id="main-app" class="screen hidden">
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <div class="nav-brand">🩸 BloodLink</div>
+      <ul class="nav-links">
+        <li><button onclick="navigate('home')" class="nav-btn" id="nav-home">Home</button></li>
+        <li><button onclick="navigate('community')" class="nav-btn" id="nav-community">Community</button></li>
+        <li><button onclick="navigate('eligibility')" class="nav-btn" id="nav-eligibility">Eligibility</button></li>
+        <li><button onclick="navigate('matching')" class="nav-btn" id="nav-matching">Matching ⭐</button></li>
+        <li><button onclick="navigate('campaigns')" class="nav-btn" id="nav-campaigns">Campaigns</button></li>
+        <li><button onclick="logout()" class="nav-btn btn-outline">Logout</button></li>
+      </ul>
+      <!-- Mobile Menu Toggle -->
+      <div class="hamburger" onclick="toggleMenu()">☰</div>
+    </nav>
+    <!-- App Content Wrapper -->
+    <main class="content">
+
+
+      <!-- TAB 1: HOME / MOTTO & INFO                     -->
+      <!-- ============================================== -->
+      <section id="page-home" class="page">
+        <div class="hero-section card" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+          <img src="hero_image.png" alt="Community Blood Donation" style="max-width: 100%; height: auto; border-radius: 12px; margin-bottom: 20px;">
+          <h2 style="color: var(--accent-red); font-size: 2.5rem; margin-bottom: 10px;">Give Blood, Save Lives</h2>
+          <p style="font-size: 1.2rem; color: var(--text-dark); max-width: 800px; margin-bottom: 20px;">
+            Welcome to <strong>BloodLink</strong>, where compassion meets technology. Our motto is simple: 
+            <em>"Connecting Hearts, Saving Lives."</em> We believe that a strong, supportive community is the 
+            foundation of a healthy society. By bridging the gap between willing donors and those in urgent need, 
+            we strive to ensure that no life is ever lost due to a shortage of blood.
+          </p>
+          <p class="text-muted">Explore the tabs above to join our community, verify your eligibility, and find smart matches!</p>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 2: COMMUNITY (DONORS + RECIPIENTS)         -->
+      <!-- ============================================== -->
+      <section id="page-community" class="page hidden">
+        <h2>🧑‍🤝‍🧑 BloodLink Community</h2>
+
+        <!-- Filters -->
+        <div class="filters card">
+          <select id="filter-role" onchange="renderCommunity()">
+            <option value="All">All Roles</option>
+            <option value="Donor">Donors</option>
+            <option value="Recipient">Recipients</option>
+          </select>
+          <select id="filter-bg" onchange="renderCommunity()">
+            <option value="All">All Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+          </select>
+          <input type="text" id="filter-city" placeholder="Filter by City" onkeyup="renderCommunity()">
+        </div>
+
+        <div id="community-list" class="cards-grid">
+          <!-- User cards will appear here -->
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 3: ELIGIBILITY CHECKER                     -->
+      <!-- ============================================== -->
+      <section id="page-eligibility" class="page hidden">
+        <h2>🩸 Eligibility Checker</h2>
+
+        <!-- Big Disclaimer Message -->
+        <div class="big-message">
+          <h3>⚠️ Important Disclaimer</h3>
+          <p>This eligibility check is <strong>only a basic screening</strong> based on age and weight. It does <strong>NOT</strong> replace a proper medical assessment.</p>
+          <p>For <strong>full eligibility approval</strong>, you must:</p>
+          <ul style="text-align:left; max-width:600px; margin:10px auto;">
+            <li>🩺 Consult with a qualified doctor at a certified blood bank</li>
+            <li>🧪 Get a <strong>crossmatch test</strong> and antibody screening done</li>
+            <li>📋 Submit your <strong>blood report</strong> below for review — it will take time to get reviewed, checked, and then approved</li>
+            <li>📞 You will receive an <strong>email or phone call</strong> regarding your report status once verified</li>
+          </ul>
+          <p style="margin-top:10px;font-weight:600;color:#d90429;">Do NOT consider yourself eligible based solely on this basic check.</p>
+        </div>
+
+        <div class="verification-container">
+          <!-- Form to update verification details -->
+          <div class="card verification-form">
+            <h3>Check Your Eligibility</h3>
+            <p class="text-muted">Fill this out to calculate your donor score.</p>
+
+            <label>Current Age:</label>
+            <input type="number" id="verify-age" placeholder="Age" required>
+
+            <label>Weight (kg):</label>
+            <input type="number" id="verify-weight" placeholder="Weight in kg" required>
+
+            <button onclick="calculateScore()" class="btn btn-primary" style="margin-top: 15px;">Calculate My Score</button>
+          </div>
+
+          <!-- Display Score Result -->
+          <div class="card score-card">
+            <h3>Your Donor Score</h3>
+            <div class="score-circle">
+              <span id="score-value">0</span><span class="small-text">/100</span>
+            </div>
+
+            <div class="progress-bar-container">
+              <div id="score-progress" class="progress-bar" style="width: 0%;"></div>
+            </div>
+
+            <h3 id="score-status" class="status-badge">Not Calculated</h3>
+
+            <ul class="score-breakdown text-left">
+              <li>✅ Age (≥ 18): 50%</li>
+              <li>✅ Weight (≥ 50kg): 50%</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Blood Report Upload Section -->
+        <div class="card" style="margin-top: 20px;">
+          <h3>📋 Submit Your Blood Report</h3>
+          <p class="text-muted">Upload your blood report for verification by our partner hospitals and blood banks.</p>
+
+          <input type="file" id="report-file" accept=".pdf,.jpg,.png" style="margin: 10px 0;">
+          <button onclick="submitReport()" class="btn btn-primary">Submit Report</button>
+
+          <div id="report-status" class="hidden" style="margin-top: 15px;"></div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 4: BLOOD COMPATIBILITY & MATCHING ⭐        -->
+      <!-- ============================================== -->
+      <section id="page-matching" class="page hidden">
+        <h2>⭐ Blood Compatibility & Smart Matching</h2>
+
+
+        <!-- Compatibility Checker -->
+        <div class="card">
+          <h3>Blood Compatibility Checker</h3>
+          <p class="text-muted">Select a recipient's blood group to see compatible donor groups.</p>
+          <select id="compat-recipient-bg" onchange="checkCompatibility()">
+            <option value="" disabled selected>Recipient Blood Group</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+          </select>
+        <div id="compat-result" class="compat-result-box">
+            <!-- Result shown here -->
+            <p>Select a group to see compatibility.</p>
+          </div>
+
+          <div class="rules-box">
+            <p><strong>💡 Remember:</strong></p>
+            <p>🔴 <b>O-</b> is the Universal Donor.</p>
+            <p>🔵 <b>AB+</b> is the Universal Recipient.</p>
+          </div>
+        </div>
+
+        <!-- Emergency Match Mode -->
+        <div class="card mt-2">
+          <h3>🚨 Emergency Match Mode</h3>
+          <p class="text-muted">Find the top 3 best donors instantly based on compatibility and city.</p>
+          <div class="search-bar">
+            <select id="smart-bg">
+              <option value="" disabled selected>Required Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+            <input type="text" id="smart-city" placeholder="Patient's City">
+            <button onclick="runSmartMatch()" class="btn btn-primary">Find Top 3 Matches</button>
+          </div>
+        </div>
+
+        <h3>Top 3 Smart Matches</h3>
+        <div id="smart-match-results" class="cards-grid">
+          <!-- Smart match cards will appear here -->
+          <p class="text-muted">Run match to see results.</p>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 5: CAMPAIGNS & AWARENESS                   -->
+      <!-- ============================================== -->
+      <section id="page-campaigns" class="page hidden">
+        <h2>📢 Campaigns & Awareness</h2>
+
+        <div class="campaigns-container">
+
+          <!-- Events List -->
+          <div class="events-section">
+            <h3>Upcoming Donation Camps</h3>
+
+            <div class="card event-card">
+              <h4>Mega Blood Drive - Indian Red Cross</h4>
+              <p>📅 <strong>Date:</strong> Oct 25, 2026</p>
+              <p>📍 <strong>Location:</strong> City General Hospital, Main Hall</p>
+              <p>Join us to save lives! Free health checkup included.</p>
+              <a href="https://www.indianredcross.org/ircs/blood-bank" target="_blank" class="btn btn-outline" style="display:inline-block;text-decoration:none;">Register for Event ↗</a>
+            </div>
+
+            <div class="card event-card">
+              <h4>Red Cross Youth Camp</h4>
+              <p>📅 <strong>Date:</strong> Nov 02, 2026</p>
+              <p>📍 <strong>Location:</strong> Community Center, Block B</p>
+              <p>Special drive focused on young donors and awareness.</p>
+              <a href="https://www.redcross.org/give-blood.html" target="_blank" class="btn btn-outline" style="display:inline-block;text-decoration:none;">Register for Event ↗</a>
+            </div>
+
+            <div class="card event-card">
+              <h4>🌍 World Blood Donor Day Campaign</h4>
+              <p>📅 <strong>Date:</strong> Jun 14, 2026</p>
+              <p>📍 <strong>Location:</strong> Nationwide — Find a camp near you</p>
+              <p>WHO's annual campaign to raise awareness about blood donation.</p>
+              <a href="https://www.who.int/campaigns/world-blood-donor-day" target="_blank" class="btn btn-outline" style="display:inline-block;text-decoration:none;">Learn More & Register ↗</a>
+            </div>
+          </div>
+
+          <!-- Awareness Information -->
+          <div class="awareness-section card">
+            <h3>Health & Safety Tips</h3>
+
+            <h4>Before Donation:</h4>
+            <ul>
+              <li>Drink plenty of water.</li>
+              <li>Eat a healthy, low-fat meal.</li>
+              <li>Get a good night's sleep.</li>
+            </ul>
+
+            <h4>After Donation:</h4>
+            <ul>
+              <li>Rest for 15 minutes and have a snack.</li>
+              <li>Drink extra fluids for the next 24 hours.</li>
+              <li>Avoid heavy lifting or strenuous exercise.</li>
+            </ul>
+
+            <h4>Common Restrictions:</h4>
+            <ul>
+              <li>Must weigh at least 50kg.</li>
+              <li>Must be at least 18 years old.</li>
+              <li>Cannot donate if sick or recently got a tattoo.</li>
+            </ul>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- User Detail Modal -->
+  <div id="user-modal" class="modal-overlay hidden" onclick="if(event.target===this)closeUserModal()">
+    <div class="modal-content card">
+      <span class="close-btn" onclick="closeUserModal()">&times;</span>
+      <h3 id="modal-name"></h3>
+      <p id="modal-role"></p>
+      <p id="modal-bg"></p>
+      <p id="modal-city"></p>
+      <hr style="margin:10px 0;border-color:#ffe6e9;">
+      <p id="modal-hospital"></p>
+      <p id="modal-doctor"></p>
+      <p id="modal-email"></p>
+      <div id="modal-reports"></div>
+      <hr style="margin:10px 0;border-color:#ffe6e9;">
+      <div id="modal-nearby"></div>
+    </div>
+  </div>
+
+  <!-- DATA: All static data lives here so app.js only has logic -->
+  <script>
+    // Sample users for testing
+    var sampleUsers = [
+      { name: "Aarushi Sharma", age: 19, bg: "O+", city: "Karnal", role: "Donor", phone: "1234567890", email: "aarushi@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Khyati", age: 20, bg: "A+", city: "Delhi", role: "Recipient", phone: "0987654321", email: "khyati@bloodlink.in", score: 50, isEligible: false, hasReport: true, reportStatus: "Pending Review" },
+      { name: "Rahul Kumar", age: 22, bg: "B+", city: "Delhi", role: "Donor", phone: "1112223334", email: "rahul.k@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Priya Sharma", age: 28, bg: "AB+", city: "Jalandhar", role: "Donor", phone: "5556667778", email: "priya.s@bloodlink.in", score: 50, isEligible: false, hasReport: true, reportStatus: "Pending Review" },
+      { name: "Ananya Gupta", age: 24, bg: "A-", city: "Chandigarh", role: "Donor", phone: "9012345678", email: "ananya.g@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Rohan Mehta", age: 26, bg: "B-", city: "Mumbai", role: "Recipient", phone: "9123456780", email: "rohan.m@bloodlink.in", score: 50, isEligible: false, hasReport: true, reportStatus: "Pending Review" },
+      { name: "Simran Kaur", age: 21, bg: "O-", city: "Amritsar", role: "Donor", phone: "9234567812", email: "simran.k@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Aditya Singh", age: 30, bg: "AB-", city: "Noida", role: "Recipient", phone: "9345678123", email: "aditya.s@bloodlink.in", score: 50, isEligible: false, hasReport: false, reportStatus: "Not Submitted" },
+      { name: "Neha Joshi", age: 27, bg: "A+", city: "Pune", role: "Donor", phone: "9456781234", email: "neha.j@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Kabir Arora", age: 23, bg: "O+", city: "Jaipur", role: "Donor", phone: "9567812345", email: "kabir.a@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Mehak Bansal", age: 25, bg: "B+", city: "Ludhiana", role: "Recipient", phone: "9678123456", email: "mehak.b@bloodlink.in", score: 50, isEligible: false, hasReport: true, reportStatus: "Pending Review" },
+      { name: "Yash Malhotra", age: 29, bg: "AB+", city: "Gurgaon", role: "Donor", phone: "9781234567", email: "yash.m@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Ishita Kapoor", age: 20, bg: "O-", city: "Delhi", role: "Recipient", phone: "9892345678", email: "ishita.k@bloodlink.in", score: 50, isEligible: false, hasReport: false, reportStatus: "Not Submitted" },
+      { name: "Arjun Nair", age: 31, bg: "A-", city: "Bangalore", role: "Donor", phone: "9903456789", email: "arjun.n@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Sneha Reddy", age: 22, bg: "B-", city: "Hyderabad", role: "Donor", phone: "9011122233", email: "sneha.r@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Dev Patel", age: 24, bg: "O+", city: "Ahmedabad", role: "Recipient", phone: "9022233344", email: "dev.p@bloodlink.in", score: 50, isEligible: false, hasReport: true, reportStatus: "Pending Review" },
+      { name: "Tanvi Sethi", age: 26, bg: "AB+", city: "Chennai", role: "Donor", phone: "9033344455", email: "tanvi.s@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Harsh Vardhan", age: 32, bg: "A+", city: "Lucknow", role: "Donor", phone: "9044455566", email: "harsh.v@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+      { name: "Pooja Arora", age: 18, bg: "B+", city: "Patiala", role: "Recipient", phone: "9055566677", email: "pooja.a@bloodlink.in", score: 50, isEligible: false, hasReport: false, reportStatus: "Not Submitted" },
+      { name: "Nikhil Jain", age: 27, bg: "O-", city: "Indore", role: "Donor", phone: "9066677788", email: "nikhil.j@bloodlink.in", score: 100, isEligible: true, hasReport: true, reportStatus: "Approved" },
+    ];
+
+    // Blood compatibility rules - which groups can donate to which
+    var compatibilityRules = {
+      "A+": ["A+", "A-", "O+", "O-"],
+      "A-": ["A-", "O-"],
+      "B+": ["B+", "B-", "O+", "O-"],
+      "B-": ["B-", "O-"],
+      "AB+": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+      "AB-": ["AB-", "A-", "B-", "O-"],
+      "O+": ["O+", "O-"],
+      "O-": ["O-"]
+    };
+
+    // Hospital & doctor info for each city
+    var hospitalInfo = {
+      "Karnal": { hospital: "Kalpana Chawla Govt. Medical College", doctor: "Dr. Ramesh Gupta", phone: "+91-184-226-6140", nearby: ["Red Cross Blood Bank Karnal", "Civil Hospital Karnal"] },
+      "Delhi": { hospital: "AIIMS Blood Bank, New Delhi", doctor: "Dr. Sanjay Mehta", phone: "+91-11-2658-8500", nearby: ["Safdarjung Hospital Blood Bank", "Ram Manohar Lohia Hospital", "Indian Red Cross Society Delhi"] },
+      "Jalandhar": { hospital: "Civil Hospital Jalandhar Blood Bank", doctor: "Dr. Harpreet Singh", phone: "+91-181-222-4401", nearby: ["Guru Nanak Mission Hospital", "Jalandhar Cantonment Hospital"] },
+      "Chandigarh": { hospital: "PGI Blood Bank, Chandigarh", doctor: "Dr. Neelam Marwaha", phone: "+91-172-274-6018", nearby: ["GMCH Sector 32 Blood Bank", "Red Cross Blood Bank Chandigarh"] },
+      "Mumbai": { hospital: "KEM Hospital Blood Bank", doctor: "Dr. Anil Joshi", phone: "+91-22-2413-6051", nearby: ["Sion Hospital Blood Bank", "Nanavati Hospital Blood Bank"] },
+      "Amritsar": { hospital: "Govt. Medical College Amritsar", doctor: "Dr. Balwinder Kaur", phone: "+91-183-225-5671", nearby: ["Fortis Escorts Hospital Amritsar", "Red Cross Blood Bank Amritsar"] },
+      "Noida": { hospital: "Jaypee Hospital Blood Bank", doctor: "Dr. Vikrant Sharma", phone: "+91-120-412-2222", nearby: ["Kailash Hospital Noida", "Metro Hospital Noida"] },
+      "Pune": { hospital: "Sassoon General Hospital Blood Bank", doctor: "Dr. Archana Patil", phone: "+91-20-2612-0334", nearby: ["KEM Hospital Pune", "Ruby Hall Clinic Blood Bank"] },
+      "Jaipur": { hospital: "SMS Hospital Blood Bank", doctor: "Dr. Rajendra Prasad", phone: "+91-141-251-8405", nearby: ["Manipal Hospital Jaipur", "Fortis Escorts Jaipur"] },
+      "Ludhiana": { hospital: "CMC Ludhiana Blood Bank", doctor: "Dr. Parveen Kumar", phone: "+91-161-501-0803", nearby: ["DMCH Blood Bank Ludhiana", "SPS Hospital Ludhiana"] },
+      "Gurgaon": { hospital: "Medanta Blood Bank", doctor: "Dr. Ashok Seth", phone: "+91-124-414-1414", nearby: ["Fortis Memorial Hospital", "Artemis Hospital Blood Bank"] },
+      "Bangalore": { hospital: "Narayana Health Blood Bank", doctor: "Dr. Devi Shetty", phone: "+91-80-7122-2222", nearby: ["Manipal Hospital Bangalore", "St. John's Hospital Blood Bank"] },
+      "Hyderabad": { hospital: "Nizam's Institute Blood Bank", doctor: "Dr. Sunitha Reddy", phone: "+91-40-2348-2222", nearby: ["Apollo Hospital Blood Bank", "Yashoda Hospital Blood Bank"] },
+      "Ahmedabad": { hospital: "Civil Hospital Ahmedabad Blood Bank", doctor: "Dr. Ketan Desai", phone: "+91-79-2268-3721", nearby: ["Red Cross Blood Bank Ahmedabad", "Sterling Hospital Blood Bank"] },
+      "Chennai": { hospital: "Apollo Chennai Blood Bank", doctor: "Dr. Prathap Reddy", phone: "+91-44-2829-0200", nearby: ["Govt. General Hospital Blood Bank", "Fortis Malar Hospital"] },
+      "Lucknow": { hospital: "KGMU Blood Bank", doctor: "Dr. Bipin Puri", phone: "+91-522-225-7540", nearby: ["Sanjay Gandhi Hospital Blood Bank", "Medanta Lucknow Blood Bank"] },
+      "Patiala": { hospital: "Rajindra Hospital Blood Bank", doctor: "Dr. Gurpreet Kaur", phone: "+91-175-221-2018", nearby: ["Govt. Medical College Patiala", "Columbia Asia Hospital Patiala"] },
+      "Indore": { hospital: "MY Hospital Blood Bank", doctor: "Dr. Ashish Jain", phone: "+91-731-252-7383", nearby: ["CHL Hospital Indore", "Bombay Hospital Indore"] }
+    };
+
+    // Fallback for cities not in our list
+    var defaultHospitalInfo = {
+      hospital: "Nearest Government Hospital Blood Bank",
+      doctor: "Duty Medical Officer",
+      phone: "Call 104 (Health Helpline)",
+      nearby: ["Contact your nearest Red Cross chapter", "Call 104 for nearest blood bank"]
+    };
+
+    // Show user details in popup modal
+    function showUserDetails(idx) {
+      var user = users[idx];
+      if (!user) return;
+      var info = hospitalInfo[user.city] || defaultHospitalInfo;
+      document.getElementById('modal-name').innerText = user.name;
+      document.getElementById('modal-role').innerHTML = '<strong>Role:</strong> <span class="badge badge-' + user.role.toLowerCase() + '">' + user.role + '</span>';
+      document.getElementById('modal-bg').innerHTML = '<strong>Blood Group:</strong> <span class="badge badge-blood">' + user.bg + '</span>';
+      document.getElementById('modal-city').innerHTML = '<strong>City:</strong> 📍 ' + user.city;
+      document.getElementById('modal-hospital').innerHTML = '<strong>🏥 Hospital:</strong> ' + info.hospital;
+      document.getElementById('modal-doctor').innerHTML = '<strong>👨‍⚕️ Doctor:</strong> ' + info.doctor + ' — <a href="tel:' + info.phone + '">' + info.phone + '</a>';
+      document.getElementById('modal-email').innerHTML = '<strong>📧 Email:</strong> ' + (user.email || 'Not provided');
+      var r = document.getElementById('modal-reports');
+      if (user.hasReport && user.reportStatus === 'Approved') {
+        r.innerHTML = '<p><strong>🩸 Report:</strong></p><div style="display:inline-block;padding:6px 14px;border-radius:8px;background:#d4edda;color:#155724;font-weight:600;">✅ Approved</div>';
+      } else if (user.hasReport) {
+        r.innerHTML = '<p><strong>🩸 Report:</strong></p><div style="display:inline-block;padding:6px 14px;border-radius:8px;background:#fff3cd;color:#856404;font-weight:600;">⏳ Pending Review</div><p style="font-size:0.85rem;color:#666;">Report being reviewed. You will get an email or call soon.</p>';
+      } else {
+        r.innerHTML = '<p><strong>🩸 Report:</strong></p><div style="display:inline-block;padding:6px 14px;border-radius:8px;background:#f8d7da;color:#721c24;font-weight:600;">❌ Not Submitted</div><p style="font-size:0.85rem;color:#666;">Please submit your report at the associated hospital.</p>';
+      }
+      var nearbyHtml = '<p><strong>🚑 Nearby Hospitals:</strong></p><ul style="margin-left:18px;">';
+      for (var i = 0; i < info.nearby.length; i++) nearbyHtml += '<li>' + info.nearby[i] + '</li>';
+      document.getElementById('modal-nearby').innerHTML = nearbyHtml + '</ul>';
+      document.getElementById('user-modal').classList.remove('hidden');
+    }
+
+    // Close user modal
+    function closeUserModal() { document.getElementById('user-modal').classList.add('hidden'); }
+
+    // Submit blood report
+    function submitReport() {
+      var f = document.getElementById('report-file');
+      var s = document.getElementById('report-status');
+      if (!f.files || f.files.length === 0) { alert("Please select a file first!"); return; }
+      if (currentUser) {
+        currentUser.hasReport = true;
+        currentUser.reportStatus = "Pending Review";
+        var idx = users.findIndex(function (u) { return u.name === currentUser.name; });
+        if (idx !== -1) users[idx] = currentUser;
+        saveUsers();
+      }
+      s.classList.remove('hidden');
+      s.innerHTML = '<div style="background:#d4edda;border:2px solid #28a745;border-radius:12px;padding:20px;text-align:center;">'
+        + '<h3 style="color:#155724;">✅ Report Submitted!</h3>'
+        + '<p style="color:#155724;">Your report (' + f.files[0].name + ') is being reviewed by our partner hospital.</p>'
+        + '<p style="color:#155724;">📧 You will soon get an email or call about your report status.</p>'
+        + '<div style="margin-top:10px;padding:8px 16px;background:#fff3cd;color:#856404;border-radius:8px;font-weight:600;display:inline-block;">⏳ Pending Review</div></div>';
+    }
+  </script>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
